@@ -313,3 +313,225 @@ export function createSparkSpriteTexture(): THREE.CanvasTexture {
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
+
+/**
+ * Procedural architectural cladding texture for Starbase Mega Bay 1, Mega Bay 2 & High Bay:
+ * Dark charcoal ribbed steel panels, structural floor bands, and upper glass bar/observation deck.
+ */
+export function createMegaBayTexture(): {
+  map: THREE.CanvasTexture;
+  emissiveMap: THREE.CanvasTexture;
+} {
+  const w = 512;
+  const h = 1024;
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width = w;
+  colorCanvas.height = h;
+  const ctx = colorCanvas.getContext('2d')!;
+
+  const emCanvas = document.createElement('canvas');
+  emCanvas.width = w;
+  emCanvas.height = h;
+  const ectx = emCanvas.getContext('2d')!;
+  ectx.fillStyle = '#000000';
+  ectx.fillRect(0, 0, w, h);
+
+  // Base dark charcoal architectural steel
+  ctx.fillStyle = '#1b2028';
+  ctx.fillRect(0, 0, w, h);
+
+  // Fine vertical corrugated metal ribs
+  for (let x = 0; x < w; x += 8) {
+    ctx.fillStyle = x % 16 === 0 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.22)';
+    ctx.fillRect(x, 0, 3, h);
+  }
+
+  // Horizontal steel girder bands across the 116m height
+  for (let y = 90; y < h; y += 110) {
+    ctx.fillStyle = '#2d3542';
+    ctx.fillRect(0, y, w, 10);
+    ctx.fillStyle = 'rgba(255,255,255,0.09)';
+    ctx.fillRect(0, y, w, 2);
+  }
+
+  // Iconic top "High Bar" / observation deck glass window band (near top 12%)
+  const barY = 74;
+  const barH = 44;
+  ctx.fillStyle = '#334863';
+  ctx.fillRect(18, barY, w - 36, barH);
+  ectx.fillStyle = '#ffd599';
+  ectx.fillRect(22, barY + 4, w - 44, barH - 8);
+
+  // Mullions across top observation glass
+  ctx.fillStyle = '#12161d';
+  ectx.fillStyle = '#000000';
+  for (let x = 18; x <= w - 18; x += 32) {
+    ctx.fillRect(x, barY, 4, barH);
+    ectx.fillRect(x, barY, 5, barH);
+  }
+
+  // Lower technical floor window strips
+  for (const wy of [260, 510, 740, 915]) {
+    ctx.fillStyle = '#273649';
+    ctx.fillRect(28, wy, w - 56, 12);
+    ectx.fillStyle = '#8ec5ff';
+    ectx.fillRect(32, wy + 2, w - 64, 8);
+    for (let x = 28; x <= w - 28; x += 44) {
+      ectx.fillStyle = '#000000';
+      ectx.fillRect(x, wy, 14, 12);
+    }
+  }
+
+  const map = new THREE.CanvasTexture(colorCanvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+
+  const emissiveMap = new THREE.CanvasTexture(emCanvas);
+  emissiveMap.colorSpace = THREE.SRGBColorSpace;
+
+  return { map, emissiveMap };
+}
+
+/**
+ * Procedural facade texture for SpaceX Starfactory (massive white/light-gray industrial hall
+ * with signature horizontal dark-glass clerestory windows and hangar bay doors).
+ */
+export function createStarfactoryTexture(): {
+  map: THREE.CanvasTexture;
+  emissiveMap: THREE.CanvasTexture;
+} {
+  const w = 1024;
+  const h = 256;
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width = w;
+  colorCanvas.height = h;
+  const ctx = colorCanvas.getContext('2d')!;
+
+  const emCanvas = document.createElement('canvas');
+  emCanvas.width = w;
+  emCanvas.height = h;
+  const ectx = emCanvas.getContext('2d')!;
+  ectx.fillStyle = '#000000';
+  ectx.fillRect(0, 0, w, h);
+
+  // Clean light-gray / off-white industrial cladding
+  ctx.fillStyle = '#cfd6de';
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle vertical metal cladding panels
+  for (let x = 0; x < w; x += 12) {
+    ctx.fillStyle = x % 24 === 0 ? 'rgba(255,255,255,0.22)' : 'rgba(30,41,59,0.08)';
+    ctx.fillRect(x, 0, 2, h);
+  }
+
+  // Dark charcoal roof parapet trim
+  ctx.fillStyle = '#252e3a';
+  ctx.fillRect(0, 0, w, 24);
+
+  // Lower concrete foundation skirt
+  ctx.fillStyle = '#6c7582';
+  ctx.fillRect(0, h - 26, w, 26);
+
+  // Iconic long horizontal clerestory window ribbon across Starfactory
+  ctx.fillStyle = '#1e2c3f';
+  ctx.fillRect(16, 48, w - 32, 34);
+  ectx.fillStyle = '#cfe8ff';
+  ectx.fillRect(20, 52, w - 40, 26);
+
+  // Second subtle mid-level window ribbon
+  ctx.fillStyle = '#253549';
+  ctx.fillRect(16, 108, w - 32, 18);
+  ectx.fillStyle = '#ffe2b3';
+  ectx.fillRect(20, 111, w - 40, 12);
+
+  // Window mullions
+  for (let x = 16; x < w; x += 26) {
+    ctx.fillStyle = '#cfd6de';
+    ctx.fillRect(x, 48, 3, 34);
+    ctx.fillRect(x, 108, 3, 18);
+    ectx.fillStyle = '#000000';
+    ectx.fillRect(x, 48, 4, 80);
+  }
+
+  // Wide industrial rolling bay doors at ground level
+  for (let bx = 70; bx < w - 100; bx += 220) {
+    ctx.fillStyle = '#364152';
+    ctx.fillRect(bx, h - 105, 84, 79);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(bx, h - 105, 84, 79);
+    // Warm factory interior glow leaking out of partial open bay doors
+    if (bx % 440 === 70) {
+      ectx.fillStyle = '#ffcf86';
+      ectx.fillRect(bx + 6, h - 68, 72, 40);
+    }
+  }
+
+  const map = new THREE.CanvasTexture(colorCanvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+
+  const emissiveMap = new THREE.CanvasTexture(emCanvas);
+  emissiveMap.colorSpace = THREE.SRGBColorSpace;
+
+  return { map, emissiveMap };
+}
+
+/**
+ * Iconic Highway 4 "STARBASE" architectural monument wall sign.
+ */
+export function createStarbaseSignTexture(): {
+  map: THREE.CanvasTexture;
+  emissiveMap: THREE.CanvasTexture;
+} {
+  const w = 1024;
+  const h = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d')!;
+
+  const emCanvas = document.createElement('canvas');
+  emCanvas.width = w;
+  emCanvas.height = h;
+  const ectx = emCanvas.getContext('2d')!;
+  ectx.fillStyle = '#000000';
+  ectx.fillRect(0, 0, w, h);
+
+  // Dark corrugated obsidian monument wall
+  ctx.fillStyle = '#151a22';
+  ctx.fillRect(0, 0, w, h);
+  for (let x = 0; x < w; x += 14) {
+    ctx.fillStyle = 'rgba(255,255,255,0.03)';
+    ctx.fillRect(x, 0, 4, h);
+  }
+
+  // Subtle horizontal metallic accent trim
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(0, 0, w, 12);
+  ctx.fillRect(0, h - 14, w, 14);
+
+  // Bold spaced "S T A R B A S E" lettering
+  ctx.font = '800 94px Inter, Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#f1f5f9';
+  const text = 'S T A R B A S E';
+  ctx.fillText(text, w / 2, h / 2 + 4);
+
+  ectx.font = '800 94px Inter, Arial, sans-serif';
+  ectx.textAlign = 'center';
+  ectx.textBaseline = 'middle';
+  ectx.fillStyle = '#e2f1ff';
+  ectx.fillText(text, w / 2, h / 2 + 4);
+
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+
+  const emissiveMap = new THREE.CanvasTexture(emCanvas);
+  emissiveMap.colorSpace = THREE.SRGBColorSpace;
+
+  return { map, emissiveMap };
+}
+

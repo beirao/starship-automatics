@@ -159,7 +159,7 @@ export class SceneManager {
   render(state: SimState, dt: number): void {
     this.clockTime += dt;
 
-    this.environment.update(this.clockTime);
+    this.environment.update(this.clockTime, dt, state.windX);
     this.tower.update(state, this.clockTime, dt);
     this.booster.update(state);
     this.plume.update(state, this.clockTime, dt);

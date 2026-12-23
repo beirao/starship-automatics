@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 import { Sky } from 'three/examples/jsm/objects/Sky.js';
 import type { LightingPreset } from '../sim/types';
+import { StarbaseComplex } from './starbase';
 import { createPadApronTexture, createTerrainTexture } from './textures';
 
 export class StarbaseEnvironment {
   readonly group = new THREE.Group();
   private sky: Sky;
+  private starbase: StarbaseComplex;
   private sunLight: THREE.DirectionalLight;
   private hemiLight: THREE.HemisphereLight;
   private fillLight: THREE.DirectionalLight;
@@ -69,9 +71,9 @@ export class StarbaseEnvironment {
       roughness: 0.92,
       metalness: 0.04,
     });
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(3600, 3600), groundMat);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(4200, 4200), groundMat);
     ground.rotation.x = -Math.PI / 2;
-    ground.position.set(-480, -0.05, 0);
+    ground.position.set(-1940, -0.05, -240);
     ground.receiveShadow = true;
     this.group.add(ground);
 
@@ -88,20 +90,21 @@ export class StarbaseEnvironment {
     apron.receiveShadow = true;
     this.group.add(apron);
 
-    // 5. Gulf of Mexico animated shimmering water to the East (+X)
+    // 5. Gulf of Mexico animated shimmering water to the East (+X past coastal dunes at x > 160m)
     this.waterMaterial = this.createGulfWaterMaterial();
     const water = new THREE.Mesh(new THREE.PlaneGeometry(4500, 4500), this.waterMaterial);
     water.rotation.x = -Math.PI / 2;
-    water.position.set(2380, -0.2, 0);
+    water.position.set(2410, -0.2, 0);
     this.group.add(water);
 
-    // 6. Distant Starbase Cryogenic Tank Farm (LOX/CH4 vertical silos & spheres)
-    this.buildTankFarm();
+    // 6. Full Authentic Starbase Boca Chica Complex (Pad B, Tank Farm, Highway 4, Starfactory, Mega Bays 1 & 2, High Bay, Rocket Garden)
+    this.starbase = new StarbaseComplex();
+    this.group.add(this.starbase.group);
 
-    // 7. Distant coastal dune berm
+    // 7. Coastal Boca Chica dune berm separating Starbase from the Gulf beach
     const bermMat = new THREE.MeshStandardMaterial({ color: 0x7a6b54, roughness: 0.95 });
-    const berm = new THREE.Mesh(new THREE.BoxGeometry(18, 2.2, 1200), bermMat);
-    berm.position.set(125, 0.8, 0);
+    const berm = new THREE.Mesh(new THREE.BoxGeometry(20, 2.4, 1600), bermMat);
+    berm.position.set(152, 0.9, -220);
     this.group.add(berm);
 
     this.scene.add(this.group);
@@ -130,76 +133,6 @@ export class StarbaseEnvironment {
       depthWrite: false,
     });
     return new THREE.Points(geo, mat);
-  }
-
-  private buildTankFarm(): void {
-    const farm = new THREE.Group();
-    const whiteMat = new THREE.MeshStandardMaterial({
-      color: 0xe2e8f0,
-      roughness: 0.35,
-      metalness: 0.25,
-    });
-    const darkSteel = new THREE.MeshStandardMaterial({
-      color: 0x334155,
-      roughness: 0.55,
-      metalness: 0.6,
-    });
-
-    // Vertical cryogenic GSE tanks (Starbase style)
-    const tankPositions = [
-      [-68, -42],
-      [-80, -42],
-      [-92, -42],
-      [-104, -42],
-      [-74, -60],
-      [-88, -60],
-      [-102, -60],
-    ];
-    const cylGeo = new THREE.CylinderGeometry(4.2, 4.2, 26, 18);
-    const domeGeo = new THREE.SphereGeometry(4.2, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2);
-
-    for (const [tx, tz] of tankPositions) {
-      const tank = new THREE.Mesh(cylGeo, whiteMat);
-      tank.position.set(tx, 13, tz);
-      tank.castShadow = true;
-      tank.receiveShadow = true;
-      farm.add(tank);
-
-      const dome = new THREE.Mesh(domeGeo, whiteMat);
-      dome.position.set(tx, 26, tz);
-      farm.add(dome);
-    }
-
-    // Two large spherical cryo tanks
-    const sphereGeo = new THREE.SphereGeometry(7.2, 22, 16);
-    for (const [sx, sz] of [
-      [-55, -72],
-      [-74, -84],
-    ]) {
-      const sp = new THREE.Mesh(sphereGeo, whiteMat);
-      sp.position.set(sx, 11, sz);
-      sp.castShadow = true;
-      farm.add(sp);
-
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 4.6, 5, 10), darkSteel);
-      base.position.set(sx, 2.5, sz);
-      farm.add(base);
-    }
-
-    // Horizontal methane/LOX subcoolers & piping berm
-    const berm = new THREE.Mesh(new THREE.BoxGeometry(58, 6, 4), darkSteel);
-    berm.position.set(-85, 3, -24);
-    farm.add(berm);
-
-    // Distant Starbase Mega Bay silhouette on the western horizon
-    const megaBay = new THREE.Mesh(
-      new THREE.BoxGeometry(45, 112, 45),
-      new THREE.MeshStandardMaterial({ color: 0x26303d, roughness: 0.75, metalness: 0.3 })
-    );
-    megaBay.position.set(-680, 56, -240);
-    farm.add(megaBay);
-
-    this.group.add(farm);
   }
 
   private createGulfWaterMaterial(): THREE.ShaderMaterial {
@@ -284,7 +217,7 @@ export class StarbaseEnvironment {
       this.nightSpot2.intensity = 0;
       (this.starfield.material as THREE.PointsMaterial).opacity = 0;
 
-      this.scene.fog = new THREE.FogExp2(0x4b4248, 0.00038);
+      this.scene.fog = new THREE.FogExp2(0x4b4248, 0.00024);
       this.waterMaterial.uniforms.uSunColor.value.setHex(0xff9e52);
       this.waterMaterial.uniforms.uWaterDeep.value.setHex(0x0c2136);
       this.waterMaterial.uniforms.uWaterShallow.value.setHex(0x1f495e);
@@ -313,7 +246,7 @@ export class StarbaseEnvironment {
       this.nightSpot2.intensity = 0;
       (this.starfield.material as THREE.PointsMaterial).opacity = 0;
 
-      this.scene.fog = new THREE.FogExp2(0x8cb8d8, 0.00024);
+      this.scene.fog = new THREE.FogExp2(0x8cb8d8, 0.00016);
       this.waterMaterial.uniforms.uSunColor.value.setHex(0xffffff);
       this.waterMaterial.uniforms.uWaterDeep.value.setHex(0x093556);
       this.waterMaterial.uniforms.uWaterShallow.value.setHex(0x166d85);
@@ -343,13 +276,14 @@ export class StarbaseEnvironment {
       this.nightSpot2.intensity = 3600;
       (this.starfield.material as THREE.PointsMaterial).opacity = 0.85;
 
-      this.scene.fog = new THREE.FogExp2(0x070b14, 0.00048);
+      this.scene.fog = new THREE.FogExp2(0x070b14, 0.0003);
       this.waterMaterial.uniforms.uSunColor.value.setHex(0x4a7ab5);
       this.waterMaterial.uniforms.uWaterDeep.value.setHex(0x030812);
       this.waterMaterial.uniforms.uWaterShallow.value.setHex(0x071524);
     }
 
     this.waterMaterial.uniforms.uSunDir.value.copy(this.sunDir).normalize();
+    this.starbase.setLightingPreset(preset);
 
     // Re-bake HDR PMREM environment map from the Sky so stainless steel reflects accurately
     this.rebuildEnvMap(preset);
@@ -385,11 +319,13 @@ export class StarbaseEnvironment {
     this.scene.environment = this.envRenderTarget.texture;
   }
 
-  update(time: number): void {
+  update(time: number, dt: number, windX: number): void {
     this.waterMaterial.uniforms.uTime.value = time;
+    this.starbase.update(time, dt, windX);
   }
 
   dispose(): void {
+    this.starbase.dispose();
     if (this.envRenderTarget) this.envRenderTarget.dispose();
     this.pmremGenerator.dispose();
   }
