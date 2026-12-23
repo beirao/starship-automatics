@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans);
+    background-color: #06090f;
+    color: #e2e8f0;
+  }
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.glass-panel {
+  background: linear-gradient(180deg, rgba(8, 13, 23, 0.84) 0%, rgba(6, 10, 18, 0.88) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Custom sleek aerospace range inputs */
+input[type='range'].gnc-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.22);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type='range'].gnc-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #38bdf8;
+  border: 2px solid #08101c;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+input[type='range'].gnc-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  background: #7dd3fc;
+}
+
+input[type='range'].gnc-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #38bdf8;
+  border: 2px solid #08101c;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+}
+
+input[type='range'].gnc-slider.slider-amber::-webkit-slider-thumb {
+  background: #f59e0b;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.6);
+}
+
+input[type='range'].gnc-slider.slider-magenta::-webkit-slider-thumb {
+  background: #e879f9;
+  box-shadow: 0 0 10px rgba(232, 121, 249, 0.6);
+}
+
+/* Custom thin scrollbars */
+.gnc-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.gnc-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.gnc-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.24);
+  border-radius: 999px;
+}
+.gnc-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.42);
+}
